@@ -1,0 +1,23 @@
+services:
+  escape-room:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${ESCAPE_BIND_IP:-127.0.0.1}:8091:8080"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
